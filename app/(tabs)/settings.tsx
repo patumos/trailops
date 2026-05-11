@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -11,6 +11,8 @@ import { useThemeColor } from '@/hooks/use-theme-color';
 import { exportToPackage, importFromPackage } from '@/lib/db/export-import';
 import { useColorSchemeSetting } from '@/lib/theme/color-scheme';
 import { useOfflineMode } from '@/lib/app/offline-mode';
+import { seedDemoData } from '@/lib/db/seed-demo';
+import { clearDemoData } from '@/lib/db/clear-demo';
 
 export default function SettingsScreen() {
   const { db, ready, error } = useDatabase();
@@ -18,6 +20,7 @@ export default function SettingsScreen() {
   const [includeMedia, setIncludeMedia] = useState(true);
   const [photosOnly, setPhotosOnly] = useState(false);
   const [last30Days, setLast30Days] = useState(false);
+  const [busy, setBusy] = useState(false);
   const { locale, setLocale, t } = useLocale();
   const { scheme, setScheme } = useColorSchemeSetting();
   const { enabled: offlineMode, setEnabled: setOfflineMode } = useOfflineMode();
@@ -142,6 +145,59 @@ export default function SettingsScreen() {
           {t.settings.importData}
         </ThemedText>
       </Pressable>
+
+      <ThemedText type="defaultSemiBold">{t.settings.demoTitle}</ThemedText>
+
+      <Pressable
+        style={[styles.button, { backgroundColor: primaryColor }, busy && styles.buttonDisabled]}
+        disabled={busy}
+        onPress={async () => {
+          if (!db) return;
+          setBusy(true);
+          try {
+            const seeded = await seedDemoData(db);
+            if (seeded) {
+              Alert.alert(t.settings.loadDemoSuccess, t.settings.loadDemoSuccessBody);
+            } else {
+              Alert.alert(t.settings.loadDemoSuccess, t.settings.loadDemoAlreadyBody);
+            }
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        <ThemedText type="defaultSemiBold" style={{ color: primaryText }}>
+          {busy ? t.common.loading : t.settings.loadDemo}
+        </ThemedText>
+      </Pressable>
+
+      <Pressable
+        style={[styles.button, styles.buttonDestructive, busy && styles.buttonDisabled]}
+        disabled={busy}
+        onPress={() => {
+          Alert.alert(t.settings.clearDemoTitle, t.settings.clearDemoBody, [
+            { text: t.common.cancel, style: 'cancel' },
+            {
+              text: t.settings.clearDemo,
+              style: 'destructive',
+              onPress: async () => {
+                if (!db) return;
+                setBusy(true);
+                try {
+                  await clearDemoData(db);
+                  Alert.alert(t.settings.clearDemoSuccess, t.settings.clearDemoSuccessBody);
+                } finally {
+                  setBusy(false);
+                }
+              },
+            },
+          ]);
+        }}
+      >
+        <ThemedText type="defaultSemiBold" style={styles.buttonDestructiveText}>
+          {t.settings.clearDemo}
+        </ThemedText>
+      </Pressable>
     </ScrollView>
   );
 }
@@ -161,6 +217,14 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center',
   },
+  buttonDisabled: { opacity: 0.5 },
+  buttonDestructive: {
+    paddingVertical: 12,
+    borderRadius: 10,
+    alignItems: 'center',
+    backgroundColor: '#c0392b',
+  },
+  buttonDestructiveText: { color: '#fff' },
   toggleRow: {
     flexDirection: 'row',
     alignItems: 'center',

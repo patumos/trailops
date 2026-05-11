@@ -16,6 +16,7 @@ type OfflineMapProps = {
   title?: string;
   onCenterChange?: (coords: { latitude: number; longitude: number }) => void;
   markers?: { latitude: number; longitude: number; variant?: 'site' | 'user' }[];
+  polyline?: { latitude: number; longitude: number }[];
   heading?: number | null;
   autoDownload?: boolean;
 };
@@ -32,6 +33,7 @@ export function OfflineMap({
   title,
   onCenterChange,
   markers,
+  polyline,
   heading,
   autoDownload = false,
 }: OfflineMapProps) {
@@ -374,6 +376,33 @@ export function OfflineMap({
               </View>
             )}
             <View style={styles.markerOverlay}>
+              {polyline && polyline.length >= 2 && frameSize.width && frameSize.height
+                ? polyline.slice(0, -1).map((pt, i) => {
+                    const next = polyline[i + 1];
+                    const { dx: x1, dy: y1 } = pixelsForMarker(pt.latitude, pt.longitude);
+                    const { dx: x2, dy: y2 } = pixelsForMarker(next.latitude, next.longitude);
+                    const cx = frameSize.width / 2 + (x1 + x2) / 2;
+                    const cy = frameSize.height / 2 + (y1 + y2) / 2;
+                    const segLen = Math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2);
+                    const angle = Math.atan2(y2 - y1, x2 - x1) * (180 / Math.PI);
+                    return (
+                      <View
+                        key={`seg-${i}`}
+                        style={{
+                          position: 'absolute',
+                          left: cx - segLen / 2,
+                          top: cy - 1.5,
+                          width: segLen,
+                          height: 3,
+                          backgroundColor: primaryColor,
+                          opacity: 0.75,
+                          borderRadius: 2,
+                          transform: [{ rotate: `${angle}deg` }],
+                        }}
+                      />
+                    );
+                  })
+                : null}
               {frameSize.width && frameSize.height
                 ? mapMarkers.map((marker, index) => {
                     const { dx, dy } = pixelsForMarker(marker.latitude, marker.longitude);

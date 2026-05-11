@@ -11,6 +11,7 @@ import {
   deleteJournalEntry,
   getActiveTrip,
   listJournalEntries,
+  updateJournalEntry,
 } from '@/lib/db/repository';
 import type { JournalRecord } from '@/lib/db/types';
 import { useLocale } from '@/lib/i18n/locale-provider';
@@ -34,6 +35,11 @@ export default function JournalScreen() {
   const [draft, setDraft] = useState('');
   const [saving, setSaving] = useState(false);
 
+  // Edit state
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editBody, setEditBody] = useState('');
+  const [editSaving, setEditSaving] = useState(false);
+
   const load = useCallback(async () => {
     if (!db) return;
     setEntries(await listJournalEntries(db));
@@ -56,6 +62,20 @@ export default function JournalScreen() {
     await load();
     setSaving(false);
   }, [db, draft, load, t]);
+
+  const startEdit = useCallback((entry: JournalRecord) => {
+    setEditingId(entry.id);
+    setEditBody(entry.body);
+  }, []);
+
+  const handleEditSave = useCallback(async () => {
+    if (!db || !editingId || !editBody.trim()) return;
+    setEditSaving(true);
+    await updateJournalEntry(db, editingId, { body: editBody.trim() });
+    setEditingId(null);
+    await load();
+    setEditSaving(false);
+  }, [db, editingId, editBody, load]);
 
   const handleDelete = useCallback(
     (entry: JournalRecord) => {
@@ -96,7 +116,8 @@ export default function JournalScreen() {
         <Pressable
           style={[styles.saveButton, { backgroundColor: primaryColor, opacity: draft.trim() ? 1 : 0.4 }]}
           onPress={handleSave}
-          disabled={saving || !draft.trim()}>
+          disabled={saving || !draft.trim()}
+        >
           <ThemedText style={[styles.saveButtonText, { color: onPrimaryColor }]}>
             {saving ? t.journal.saving : t.journal.addEntry}
           </ThemedText>
@@ -110,19 +131,66 @@ export default function JournalScreen() {
         ListEmptyComponent={
           <ThemedText style={styles.empty}>{t.journal.empty}</ThemedText>
         }
-        renderItem={({ item }) => (
-          <View style={[styles.card, { backgroundColor: cardColor, borderColor }]}>
-            <ThemedText style={styles.date}>{formatDate(item.updated_at)}</ThemedText>
-            <ThemedText style={styles.body}>{item.body}</ThemedText>
-            <Pressable
-              style={[styles.deleteButton, { borderColor: dangerColor }]}
-              onPress={() => handleDelete(item)}>
-              <ThemedText style={[styles.deleteText, { color: dangerColor }]}>
-                {t.common.delete}
-              </ThemedText>
-            </Pressable>
-          </View>
-        )}
+        renderItem={({ item }) => {
+          const isEditing = editingId === item.id;
+          return (
+            <View style={[styles.card, { backgroundColor: cardColor, borderColor }]}>
+              <ThemedText style={styles.date}>{formatDate(item.updated_at)}</ThemedText>
+              {isEditing ? (
+                <>
+                  <TextInput
+                    style={[styles.editInput, { color: textColor, borderColor }]}
+                    value={editBody}
+                    onChangeText={setEditBody}
+                    multiline
+                    textAlignVertical="top"
+                    autoFocus
+                  />
+                  <View style={styles.editActions}>
+                    <Pressable
+                      style={[styles.editButton, { backgroundColor: primaryColor }, (!editBody.trim() || editSaving) && styles.disabled]}
+                      onPress={handleEditSave}
+                      disabled={!editBody.trim() || editSaving}
+                    >
+                      <ThemedText style={[styles.editButtonText, { color: onPrimaryColor }]}>
+                        {editSaving ? t.journal.saving : t.common.saveChanges}
+                      </ThemedText>
+                    </Pressable>
+                    <Pressable
+                      style={[styles.editButton, { borderColor, borderWidth: 1 }]}
+                      onPress={() => setEditingId(null)}
+                      disabled={editSaving}
+                    >
+                      <ThemedText style={styles.editButtonText}>{t.common.cancelEdit}</ThemedText>
+                    </Pressable>
+                  </View>
+                </>
+              ) : (
+                <>
+                  <ThemedText style={styles.body}>{item.body}</ThemedText>
+                  <View style={styles.cardActions}>
+                    <Pressable
+                      style={[styles.actionButton, { borderColor: primaryColor }]}
+                      onPress={() => startEdit(item)}
+                    >
+                      <ThemedText style={[styles.actionText, { color: primaryColor }]}>
+                        {t.common.edit}
+                      </ThemedText>
+                    </Pressable>
+                    <Pressable
+                      style={[styles.actionButton, { borderColor: dangerColor }]}
+                      onPress={() => handleDelete(item)}
+                    >
+                      <ThemedText style={[styles.actionText, { color: dangerColor }]}>
+                        {t.common.delete}
+                      </ThemedText>
+                    </Pressable>
+                  </View>
+                </>
+              )}
+            </View>
+          );
+        }}
       />
     </ThemedView>
   );
@@ -132,32 +200,38 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   header: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4 },
   subtitle: { opacity: 0.6, fontSize: 13, marginTop: 2 },
-  compose: {
-    margin: 16,
-    borderRadius: 10,
-    borderWidth: 1,
-    padding: 12,
-    gap: 8,
-  },
+  compose: { margin: 16, borderRadius: 10, borderWidth: 1, padding: 12, gap: 8 },
   input: { fontSize: 15, minHeight: 80 },
-  saveButton: {
-    paddingVertical: 10,
-    borderRadius: 8,
-    alignItems: 'center',
-  },
+  saveButton: { paddingVertical: 10, borderRadius: 8, alignItems: 'center' },
   saveButtonText: { fontWeight: '600', fontSize: 15 },
   list: { paddingHorizontal: 16, gap: 10 },
   empty: { opacity: 0.5, textAlign: 'center', marginTop: 20 },
   card: { borderRadius: 10, borderWidth: 1, padding: 14, gap: 6 },
   date: { fontSize: 11, opacity: 0.5 },
   body: { fontSize: 15, lineHeight: 22 },
-  deleteButton: {
+  editInput: {
+    fontSize: 15,
+    lineHeight: 22,
+    borderWidth: 1,
+    borderRadius: 8,
+    padding: 10,
+    minHeight: 80,
+  },
+  editActions: { flexDirection: 'row', gap: 8 },
+  editButton: {
+    flex: 1,
+    paddingVertical: 8,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  editButtonText: { fontWeight: '600', fontSize: 13 },
+  disabled: { opacity: 0.5 },
+  cardActions: { flexDirection: 'row', gap: 8, marginTop: 4 },
+  actionButton: {
     borderWidth: 1,
     borderRadius: 6,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    alignSelf: 'flex-start',
-    marginTop: 4,
   },
-  deleteText: { fontSize: 12, fontWeight: '500' },
+  actionText: { fontSize: 12, fontWeight: '500' },
 });
