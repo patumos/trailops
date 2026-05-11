@@ -1,50 +1,84 @@
-# Welcome to your Expo app 👋
+# TrailOps
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+An offline-first trail and off-road companion app. Records GPS tracks, waypoints, and journal entries — all stored locally in SQLite with no network dependency.
 
 ## Get started
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
 ```bash
-npm run reset-project
+npm install
+npm run start        # start Expo dev server (press a/i for Android/iOS)
+npm run android      # build and run on Android emulator/device
+npm run ios          # build and run on iOS simulator/device
+npm run web          # run in browser
+npm run lint         # run ESLint
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Environment
 
-## Learn more
+```
+EXPO_PUBLIC_MAP_STYLE_URL=https://...   # MapLibre-compatible style URL (required for map features)
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+Map features are disabled on web and when this variable is unset.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Data setup
 
-## Join the community
+### Places data (offline search)
 
-Join our community of developers creating universal apps.
+Place search reads from `assets/data/places.json`. Generate it from a GeoJSON source:
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```bash
+npm run prepare:places -- --input places.geojson --min-pop 5000
+```
+
+`assets/data/places.sample.json` is used as a fallback when `places.json` is absent.
+
+## Architecture
+
+### Core features
+
+- **Trip tracking** — create trips, record GPS breadcrumbs, end trips with auto-calculated distance
+- **Waypoints** — drop POIs (trailhead, camp, water, hazard, summit, viewpoint, parking) at your current GPS position
+- **Journal** — free-text notes tied to the active trip
+- **Export / Import** — ZIP bundle of all data including the event log and optionally media
+- **Offline-first** — all data lives in local SQLite; no network required
+
+### Data model
+
+| Table | Notes |
+|---|---|
+| `entities_trip` | Top-level container for a route outing (event-sourced) |
+| `track_points` | High-volume GPS breadcrumbs; direct inserts only |
+| `entities_waypoint` | POIs dropped during a trip (event-sourced) |
+| `entities_journal` | Free-text notes tied to a trip (event-sourced) |
+
+`track_points` bypasses the event log because GPS can produce thousands of rows per hour. All other entities go through `writeEventAndApply` in `lib/db/events.ts`.
+
+### Trip lifecycle
+
+`createTrip` → `startTrip` → `endTrip`
+
+Only one trip can be active at a time. `endTrip` computes total distance via Haversine from recorded track points.
+
+### Navigation
+
+Five tabs under `app/(tabs)/`:
+
+| Tab | File |
+|---|---|
+| Trips | `index.tsx` |
+| Map | `map.tsx` |
+| Waypoints | `waypoints.tsx` |
+| Journal | `journal.tsx` |
+| Settings | `settings.tsx` |
+
+### Key modules
+
+- `lib/db/database.ts` — SQLite singleton with WAL mode, runs migrations on open
+- `lib/db/migrations.ts` — versioned, append-only migration list
+- `lib/db/repository.ts` — all CRUD; includes Haversine distance calculation
+- `lib/db/events.ts` — event log writes (`writeEventAndApply`)
+- `lib/db/export-import.ts` — ZIP export/import via `fflate`
+- `lib/i18n/strings.ts` — UI strings for English, Thai, and Japanese
+- `components/offline-map.tsx` — MapLibre map wrapper
+- `constants/theme.ts` — light/dark colors and fonts
