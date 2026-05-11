@@ -15,17 +15,17 @@ npm run lint         # run ESLint via expo lint
 
 ### Offline places data
 
-The place search feature reads from `assets/data/places.json`. Generate it from a GeoJSON source:
+Place search reads from `assets/data/places.json`. Generate it from a GeoJSON source:
 
 ```bash
 npm run prepare:places -- --input places.geojson --min-pop 5000
 ```
 
-The `assets/data/places.sample.json` file is the fallback when `places.json` is absent.
+`assets/data/places.sample.json` is the fallback when `places.json` is absent.
 
 ### Map tiles
 
-Map rendering requires an environment variable pointing to a MapLibre-compatible style URL:
+Map rendering requires a MapLibre-compatible style URL:
 
 ```
 EXPO_PUBLIC_MAP_STYLE_URL=https://...
@@ -35,54 +35,76 @@ Map features are disabled on web and when this variable is unset.
 
 ## Architecture
 
-### Local-first design
+### Overview
 
-The app is designed to work fully offline. The UI never directly mutates entity tables — all writes go through an **event log** (`event_log`). Every user action creates an event record with a device ID, sequential counter, timestamp, and a hash chain linking back to the previous event. Entity tables (`entities_site`, `entities_op`, `entities_task`, `entities_incident`) are materialized views rebuilt by replaying the event log.
+TrailOps is an offline-first trail/off-road companion app. It records GPS tracks, waypoints, and journal entries — all stored locally in SQLite with no network dependency.
 
-The entry point for all writes is `lib/db/events.ts → writeEventAndApply`. Repository functions in `lib/db/repository.ts` call this, passing an `applyEvent` callback that upserts the entity row inside the same transaction.
+### Data model
+
+Four tables hold domain data:
+
+| Table | Event-sourced? | Notes |
+|---|---|---|
+| `entities_trip` | Yes | Top-level container for a route outing |
+| `track_points` | **No** | High-volume GPS breadcrumbs; direct inserts only |
+| `entities_waypoint` | Yes | POIs dropped during a trip |
+| `entities_journal` | Yes | Free-text notes tied to a trip |
+
+`track_points` bypasses the event log because GPS can produce thousands of rows per hour — the overhead of event-sourcing at that frequency is prohibitive. All other entities go through `writeEventAndApply` in `lib/db/events.ts`.
+
+**Waypoint categories:** `trailhead | camp | water | hazard | summit | viewpoint | parking | other`
+
+**Trip lifecycle:** `createTrip` → `startTrip` (sets `is_active=1`, records `started_at`) → `endTrip` (computes `distance_m` via Haversine from track points, sets `is_active=0`). Only one trip should be active at a time; `getActiveTrip` enforces this by selecting `WHERE is_active = 1 LIMIT 1`.
+
+### Event log & local-first writes
+
+All writes to event-sourced entities go through `lib/db/events.ts → writeEventAndApply`. Each call:
+1. Generates a device-scoped sequential ID + hash chain entry in `event_log`
+2. Calls the supplied `applyEvent` callback in the same transaction to upsert the entity row
+
+Entity tables are materialized views of the event log. The full state can be rebuilt by replaying events in order.
 
 ### Database
 
-- `lib/db/database.ts` — opens the SQLite database (WAL mode, foreign keys on), runs migrations, and runs one-time data migration scripts. The singleton `getDatabase()` is called once at startup via `DatabaseProvider`.
-- `lib/db/migrations.ts` — versioned, append-only migration list. Add new versions here; never modify existing ones.
-- `lib/db/provider.tsx` — `DatabaseProvider` / `useDatabase` React context that exposes the `db` handle throughout the app.
-- `lib/db/repository.ts` — all entity CRUD (sites, ops, tasks, incidents). Also contains `rebuildEntitiesFromEvents` for full replay.
-- `lib/db/types.ts` — canonical TypeScript types for all entity records and input shapes.
+- `lib/db/database.ts` — singleton `getDatabase()`, opens `trailops.db` with WAL mode and foreign keys, runs migrations
+- `lib/db/migrations.ts` — versioned append-only migration list (add new versions; never modify existing ones)
+- `lib/db/provider.tsx` — `DatabaseProvider` / `useDatabase` React context
+- `lib/db/repository.ts` — all CRUD for trips, track points, waypoints, and journal entries; includes `haversineMeters` for distance calculation
+- `lib/db/types.ts` — canonical TypeScript types (`TripRecord`, `WaypointRecord`, `JournalRecord`, `TrackPointRecord`, input shapes)
 
-Migration scripts that transform data (not schema) live as separate files (`migrate-teams.ts`, `migrate-op-assignees.ts`) and are called once from `getDatabase()`.
-
-### Context providers (app/_layout.tsx nesting order)
+### Context provider nesting (`app/_layout.tsx`)
 
 `DatabaseProvider → LocaleProvider → ColorSchemeProvider → OfflineModeProvider → ThemeProvider → MapOverlayProvider`
 
-- **DatabaseProvider** (`lib/db/provider.tsx`) — SQLite handle
-- **LocaleProvider** (`lib/i18n/locale-provider.tsx`) — active locale + `t` translation object
-- **ColorSchemeProvider** (`lib/theme/color-scheme.tsx`) — user-overridable light/dark scheme
-- **OfflineModeProvider** (`lib/app/offline-mode.tsx`) — flag for whether offline mode is active
-- **MapOverlayProvider** (`lib/map/overlay-context.tsx`) — controls the full-screen map overlay rendered by `components/map-overlay.tsx` at the root level
-
 ### Navigation
 
-Expo Router file-based routing. Main content lives under `app/(tabs)/`. Tabs: `index` (home), `sites`, `ops`, `tasks`, `incidents`, `teams`, `people`, `settings`. The `walking-map` screen is a stack route outside the tabs.
+Expo Router file-based routing. Five tabs under `app/(tabs)/`:
+
+| File | Tab |
+|---|---|
+| `index.tsx` | Trips — list, create, start/end |
+| `map.tsx` | Live map — auto-records track points when a trip is active |
+| `waypoints.tsx` | All waypoints — drop at current GPS position |
+| `journal.tsx` | Journal entries — tied to the active trip |
+| `settings.tsx` | Language, dark mode, offline mode, export/import |
+
+### GPS tracking
+
+`app/(tabs)/map.tsx` subscribes to `Location.watchPositionAsync` whenever there is an active trip (5 s / 5 m intervals). Each location event calls `insertTrackPoint` directly (no event log). The subscription is torn down when the component unmounts or when the active trip changes.
 
 ### Internationalisation
 
-All UI strings live in `lib/i18n/strings.ts` under `copy.en`, `copy.th`, `copy.ja`. Access strings via `const { t } = useLocale()` — never hardcode display text.
+All UI strings live in `lib/i18n/strings.ts` under `copy.en`, `copy.th`, `copy.ja`. Access via `const { t } = useLocale()`. Sections: `common`, `tabs`, `modal`, `settings`, `trips`, `waypoints`, `journal`.
 
 ### Theming
 
-- `constants/theme.ts` — `Colors` (light/dark palettes) and `Fonts` (platform-appropriate font stacks)
-- `hooks/use-theme-color.ts` — resolves a colour key to the current scheme's value
-- Components should call `useThemeColor({}, 'keyName')` rather than importing `Colors` directly
+- `constants/theme.ts` — `Colors` (light/dark) and `Fonts`
+- Call `useThemeColor({}, 'keyName')` in components rather than importing `Colors` directly
 
 ### Map
 
-`components/offline-map.tsx` wraps `@maplibre/maplibre-react-native`. It handles offline tile pack download/status, map snapshots (used as static previews when the overlay is closed), and heading-aware display. The `MapOverlay` component (`components/map-overlay.tsx`) is a full-screen modal-style overlay wired to `MapOverlayContext` — call `openMap(...)` from anywhere in the tree to show it.
+`components/offline-map.tsx` wraps `@maplibre/maplibre-react-native`. `MapOverlay` (`components/map-overlay.tsx`) is a full-screen map overlay controlled via `MapOverlayContext` — call `openMap(...)` to show it.
 
 ### Export / Import
 
-`lib/db/export-import.ts` produces a ZIP bundle (via `fflate`) containing `data.json` (event log + people/teams tables) and optionally a `media/` directory of attachments. Import replays the event log entries into the local database.
-
-### Attachments / Media
-
-`lib/media/assets.ts` defines `ATTACHMENT_DIR`. `lib/db/attachments.ts` manages the `attachments` table. `lib/media/action-sheet.ts` handles the platform media picker action sheet.
+`lib/db/export-import.ts` produces a ZIP bundle (via `fflate`) containing the event log, waypoints, and journal entries, plus optionally a `media/` directory.
