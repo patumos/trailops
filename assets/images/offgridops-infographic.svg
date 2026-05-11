@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="820" viewBox="0 0 1400 820" role="img" aria-label="OffGridOps infographic">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6f7fb"/>
+      <stop offset="1" stop-color="#eef2f6"/>
+    </linearGradient>
+
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#0b1220" flood-opacity="0.12"/>
+    </filter>
+
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0b1220" flood-opacity="0.10"/>
+    </filter>
+
+    <style>
+      .title { font: 700 44px ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; fill: #0b1220; }
+      .subtitle { font: 500 18px ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; fill: #334155; }
+      .kicker { font: 700 12px ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; letter-spacing: .12em; fill: #0e7c86; }
+      .cardTitle { font: 700 18px ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; fill: #0b1220; }
+      .cardText { font: 500 14px ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; fill: #334155; }
+      .pill { font: 700 12px ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; fill: #0b1220; }
+      .muted { fill: #64748b; }
+      .accent { fill: #0e7c86; }
+      .stroke { stroke: #d7dee8; stroke-width: 1.2; }
+      .arrow { stroke: #0e7c86; stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+
+    <marker id="arrowHead" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0e7c86"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect x="0" y="0" width="1400" height="820" fill="url(#bg)"/>
+
+  <!-- Header -->
+  <text x="70" y="92" class="kicker">OFFLINE-FIRST FIELD OPS</text>
+  <text x="70" y="146" class="title">How OffGridOps Works</text>
+  <text x="70" y="182" class="subtitle">Capture site work, evidence, and location—then share it device-to-device without a server.</text>
+
+  <!-- Column labels -->
+  <g filter="url(#softShadow)">
+    <rect x="70" y="226" width="1260" height="46" rx="14" fill="#ffffff" class="stroke"/>
+  </g>
+  <text x="96" y="256" class="pill">1) Capture</text>
+  <text x="362" y="256" class="pill">2) Map + Location</text>
+  <text x="680" y="256" class="pill">3) Evidence</text>
+  <text x="930" y="256" class="pill">4) Teams</text>
+  <text x="1165" y="256" class="pill">5) Share</text>
+
+  <!-- Cards: Capture -->
+  <g filter="url(#shadow)">
+    <rect x="70" y="302" width="270" height="180" rx="18" fill="#ffffff"/>
+  </g>
+  <rect x="70" y="302" width="270" height="180" rx="18" fill="none" class="stroke"/>
+  <circle cx="102" cy="338" r="10" fill="#0e7c86"/>
+  <text x="124" y="344" class="cardTitle">Sites</text>
+  <text x="92" y="372" class="cardText">• Name + notes</text>
+  <text x="92" y="394" class="cardText">• Coordinates (lat/lng)</text>
+  <text x="92" y="416" class="cardText">• Media attachments</text>
+  <text x="92" y="448" class="cardText muted">Start here. Everything links back</text>
+  <text x="92" y="468" class="cardText muted">to a location.</text>
+
+  <g filter="url(#shadow)">
+    <rect x="70" y="508" width="270" height="220" rx="18" fill="#ffffff"/>
+  </g>
+  <rect x="70" y="508" width="270" height="220" rx="18" fill="none" class="stroke"/>
+  <circle cx="102" cy="544" r="10" fill="#0e7c86"/>
+  <text x="124" y="550" class="cardTitle">Ops → Tasks + Incidents</text>
+  <text x="92" y="578" class="cardText">• Ops: work session at a site</text>
+  <text x="92" y="600" class="cardText">• Assign to one or more people</text>
+  <text x="92" y="632" class="cardText">• Tasks: checklist + due date</text>
+  <text x="92" y="654" class="cardText">• Incidents: severity + location</text>
+  <text x="92" y="686" class="cardText muted">Every record can hold evidence.</text>
+
+  <!-- Cards: Map + Location -->
+  <g filter="url(#shadow)">
+    <rect x="370" y="302" width="290" height="250" rx="18" fill="#ffffff"/>
+  </g>
+  <rect x="370" y="302" width="290" height="250" rx="18" fill="none" class="stroke"/>
+  <circle cx="402" cy="338" r="10" fill="#0e7c86"/>
+  <text x="424" y="344" class="cardTitle">Map overlay</text>
+  <text x="392" y="372" class="cardText">• Pan/zoom</text>
+  <text x="392" y="394" class="cardText">• Drag marker to adjust coords</text>
+  <text x="392" y="416" class="cardText">• Confirm selection back to form</text>
+  <text x="392" y="448" class="cardText">• Offline snapshot rendering</text>
+  <text x="392" y="480" class="cardText muted">Open from any record with</text>
+  <text x="392" y="500" class="cardText muted">coordinates.</text>
+
+  <g filter="url(#shadow)">
+    <rect x="370" y="578" width="290" height="150" rx="18" fill="#ffffff"/>
+  </g>
+  <rect x="370" y="578" width="290" height="150" rx="18" fill="none" class="stroke"/>
+  <circle cx="402" cy="614" r="10" fill="#0e7c86"/>
+  <text x="424" y="620" class="cardTitle">Offline place search</text>
+  <text x="392" y="648" class="cardText">• Type a place name</text>
+  <text x="392" y="670" class="cardText">• Autocomplete from bundled data</text>
+  <text x="392" y="692" class="cardText">• Center map on selection</text>
+
+  <!-- Cards: Evidence -->
+  <g filter="url(#shadow)">
+    <rect x="690" y="302" width="220" height="200" rx="18" fill="#ffffff"/>
+  </g>
+  <rect x="690" y="302" width="220" height="200" rx="18" fill="none" class="stroke"/>
+  <circle cx="722" cy="338" r="10" fill="#0e7c86"/>
+  <text x="744" y="344" class="cardTitle">Photos / Video</text>
+  <text x="712" y="372" class="cardText">• Take or pick from library</text>
+  <text x="712" y="394" class="cardText">• Multiple files per record</text>
+  <text x="712" y="416" class="cardText">• Delete with confirmation</text>
+  <text x="712" y="448" class="cardText muted">Evidence travels with export.</text>
+
+  <g filter="url(#shadow)">
+    <rect x="690" y="528" width="220" height="200" rx="18" fill="#ffffff"/>
+  </g>
+  <rect x="690" y="528" width="220" height="200" rx="18" fill="none" class="stroke"/>
+  <circle cx="722" cy="564" r="10" fill="#0e7c86"/>
+  <text x="744" y="570" class="cardTitle">Viewer</text>
+  <text x="712" y="598" class="cardText">• Full-screen image viewer</text>
+  <text x="712" y="620" class="cardText">• Pinch-to-zoom + pan</text>
+  <text x="712" y="652" class="cardText muted">Quick inspection without losing</text>
+  <text x="712" y="672" class="cardText muted">your place in the record.</text>
+
+  <!-- Cards: Teams -->
+  <g filter="url(#shadow)">
+    <rect x="940" y="302" width="220" height="200" rx="18" fill="#ffffff"/>
+  </g>
+  <rect x="940" y="302" width="220" height="200" rx="18" fill="none" class="stroke"/>
+  <circle cx="972" cy="338" r="10" fill="#0e7c86"/>
+  <text x="994" y="344" class="cardTitle">People</text>
+  <text x="962" y="372" class="cardText">• Local directory</text>
+  <text x="962" y="394" class="cardText">• Edit in sheet</text>
+  <text x="962" y="416" class="cardText">• Autocomplete everywhere</text>
+  <text x="962" y="448" class="cardText muted">Fewer typos, faster entry.</text>
+
+  <g filter="url(#shadow)">
+    <rect x="940" y="528" width="220" height="200" rx="18" fill="#ffffff"/>
+  </g>
+  <rect x="940" y="528" width="220" height="200" rx="18" fill="none" class="stroke"/>
+  <circle cx="972" cy="564" r="10" fill="#0e7c86"/>
+  <text x="994" y="570" class="cardTitle">Teams</text>
+  <text x="962" y="598" class="cardText">• Create teams globally</text>
+  <text x="962" y="620" class="cardText">• Assign teams to sites</text>
+  <text x="962" y="642" class="cardText">• Ops: filter assignees by team</text>
+  <text x="962" y="674" class="cardText muted">Keeps assignments realistic.</text>
+
+  <!-- Cards: Share -->
+  <g filter="url(#shadow)">
+    <rect x="1190" y="302" width="240" height="200" rx="18" fill="#ffffff"/>
+  </g>
+  <rect x="1190" y="302" width="240" height="200" rx="18" fill="none" class="stroke"/>
+  <circle cx="1222" cy="338" r="10" fill="#0e7c86"/>
+  <text x="1244" y="344" class="cardTitle">Export</text>
+  <text x="1212" y="372" class="cardText">• JSON + optional media zip</text>
+  <text x="1212" y="394" class="cardText">• Photos-only option</text>
+  <text x="1212" y="416" class="cardText">• Recent-only option</text>
+  <text x="1212" y="448" class="cardText muted">Share via AirDrop / files.</text>
+
+  <g filter="url(#shadow)">
+    <rect x="1190" y="528" width="240" height="200" rx="18" fill="#ffffff"/>
+  </g>
+  <rect x="1190" y="528" width="240" height="200" rx="18" fill="none" class="stroke"/>
+  <circle cx="1222" cy="564" r="10" fill="#0e7c86"/>
+  <text x="1244" y="570" class="cardTitle">Import + Merge</text>
+  <text x="1212" y="598" class="cardText">• Import one or many files</text>
+  <text x="1212" y="620" class="cardText">• Merge by latest timestamp</text>
+  <text x="1212" y="642" class="cardText">• Media copied into local store</text>
+  <text x="1212" y="674" class="cardText muted">No server required today.</text>
+
+  <!-- Flow arrows -->
+  <path class="arrow" marker-end="url(#arrowHead)" d="M340 392 C355 392, 358 392, 368 392"/>
+  <path class="arrow" marker-end="url(#arrowHead)" d="M660 430 C670 430, 676 430, 688 430"/>
+  <path class="arrow" marker-end="url(#arrowHead)" d="M910 430 C922 430, 928 430, 938 430"/>
+  <path class="arrow" marker-end="url(#arrowHead)" d="M1160 430 C1170 430, 1176 430, 1188 430"/>
+
+  <!-- Footer note -->
+  <text x="70" y="786" class="subtitle">
+    Tip: IDs are copyable, lists support “Load more”, and UI adapts for dark mode in the field.
+  </text>
+</svg>
+

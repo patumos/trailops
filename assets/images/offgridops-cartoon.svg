@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="820" viewBox="0 0 1400 820" role="img" aria-label="OffGridOps cartoon infographic">
+  <defs>
+    <style>
+      .bg { fill: #fbfaf4; }
+      .ink { stroke: #1f2937; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+      .title { font: 900 48px ui-rounded, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; fill: #111827; }
+      .subtitle { font: 700 18px ui-rounded, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; fill: #374151; }
+      .label { font: 900 14px ui-rounded, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; fill: #111827; letter-spacing: .08em; }
+      .cardTitle { font: 900 20px ui-rounded, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; fill: #111827; }
+      .cardText { font: 700 14px ui-rounded, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; fill: #374151; }
+      .tiny { font: 700 12px ui-rounded, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; fill: #4b5563; }
+      .accent { fill: #0ea5a4; }
+      .accent2 { fill: #fb7185; }
+      .accent3 { fill: #f59e0b; }
+      .card { fill: #ffffff; }
+      .shadow { fill: #111827; opacity: .08; }
+      .arrow { stroke: #0ea5a4; stroke-width: 6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+    <marker id="arrowHead" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L12,6 L0,12 z" fill="#0ea5a4" stroke="#1f2937" stroke-width="2" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <!-- background -->
+  <rect class="bg" x="0" y="0" width="1400" height="820"/>
+
+  <!-- doodles -->
+  <path class="ink" d="M90 60 C130 30, 180 30, 220 60" fill="none" opacity=".25"/>
+  <path class="ink" d="M1180 72 C1220 30, 1290 30, 1330 72" fill="none" opacity=".25"/>
+  <path class="ink" d="M80 760 C130 730, 190 730, 240 760" fill="none" opacity=".18"/>
+
+  <!-- header -->
+  <text x="70" y="96" class="label">OFFGRIDOPS • OFFLINE FIELD WORK</text>
+  <text x="70" y="150" class="title">How It Works</text>
+  <text x="70" y="186" class="subtitle">Capture sites, work, evidence, and location — then share between devices (no server).</text>
+
+  <!-- path ribbon -->
+  <path d="M70 240 C260 210, 420 210, 600 240 C780 270, 920 270, 1120 240 C1240 220, 1300 230, 1330 250"
+        class="ink" fill="none" opacity=".20"/>
+
+  <!-- Card helper: a simple "sticker" look (shadow + card) -->
+  <!-- Card 1: Sites -->
+  <g transform="translate(70,270)">
+    <rect class="shadow" x="10" y="12" width="290" height="190" rx="22"/>
+    <rect class="card ink" x="0" y="0" width="290" height="190" rx="22"/>
+    <circle class="accent ink" cx="40" cy="42" r="16"/>
+    <text x="70" y="48" class="cardTitle">Sites</text>
+    <text x="26" y="78" class="cardText">• Name + notes</text>
+    <text x="26" y="102" class="cardText">• Latitude / longitude</text>
+    <text x="26" y="126" class="cardText">• Photos + video</text>
+    <text x="26" y="156" class="tiny">Everything links to a place.</text>
+  </g>
+
+  <!-- Card 2: Map -->
+  <g transform="translate(410,270)">
+    <rect class="shadow" x="10" y="12" width="320" height="240" rx="22"/>
+    <rect class="card ink" x="0" y="0" width="320" height="240" rx="22"/>
+    <circle class="accent3 ink" cx="40" cy="42" r="16"/>
+    <text x="70" y="48" class="cardTitle">Map (offline)</text>
+    <text x="26" y="78" class="cardText">• Pan + zoom</text>
+    <text x="26" y="102" class="cardText">• Drag marker</text>
+    <text x="26" y="126" class="cardText">• Search places (offline)</text>
+    <text x="26" y="150" class="cardText">• Confirm coordinates</text>
+    <!-- mini map doodle -->
+    <rect x="210" y="74" width="86" height="86" rx="14" fill="#e0f2fe" class="ink"/>
+    <path d="M218 120 L286 120" class="ink" opacity=".5"/>
+    <path d="M250 82 C235 100, 236 126, 250 144 C264 126, 265 100, 250 82 z" fill="#fb7185" class="ink"/>
+  </g>
+
+  <!-- Card 3: Evidence -->
+  <g transform="translate(780,270)">
+    <rect class="shadow" x="10" y="12" width="270" height="190" rx="22"/>
+    <rect class="card ink" x="0" y="0" width="270" height="190" rx="22"/>
+    <circle class="accent2 ink" cx="40" cy="42" r="16"/>
+    <text x="70" y="48" class="cardTitle">Evidence</text>
+    <text x="26" y="78" class="cardText">• Attach multiple media</text>
+    <text x="26" y="102" class="cardText">• Full-screen viewer</text>
+    <text x="26" y="126" class="cardText">• Delete w/ confirm</text>
+    <text x="26" y="156" class="tiny">Proof travels with exports.</text>
+  </g>
+
+  <!-- Card 4: Teams -->
+  <g transform="translate(1090,270)">
+    <rect class="shadow" x="10" y="12" width="260" height="190" rx="22"/>
+    <rect class="card ink" x="0" y="0" width="260" height="190" rx="22"/>
+    <circle class="accent ink" cx="40" cy="42" r="16"/>
+    <text x="70" y="48" class="cardTitle">People + Teams</text>
+    <text x="26" y="78" class="cardText">• People directory</text>
+    <text x="26" y="102" class="cardText">• Teams assigned to sites</text>
+    <text x="26" y="126" class="cardText">• Ops filter assignees</text>
+    <text x="26" y="156" class="tiny">Faster entry, fewer typos.</text>
+  </g>
+
+  <!-- Bottom row: Ops / Tasks / Incidents / Share -->
+  <g transform="translate(70,500)">
+    <rect class="shadow" x="10" y="12" width="520" height="250" rx="22"/>
+    <rect class="card ink" x="0" y="0" width="520" height="250" rx="22"/>
+    <text x="26" y="44" class="cardTitle">Work records</text>
+    <text x="26" y="76" class="cardText">Ops = a work session at a site</text>
+    <text x="26" y="104" class="cardText">Tasks = checklist items + due date</text>
+    <text x="26" y="132" class="cardText">Incidents = issues + severity + location</text>
+    <text x="26" y="168" class="tiny">All can include media and copyable IDs.</text>
+    <!-- chips -->
+    <rect x="360" y="62" width="120" height="28" rx="14" class="accent ink"/>
+    <text x="392" y="82" class="tiny" style="fill:#0b1220;font-weight:900">DRAFT</text>
+    <rect x="360" y="98" width="120" height="28" rx="14" class="accent3 ink"/>
+    <text x="392" y="118" class="tiny" style="fill:#0b1220;font-weight:900">DUE</text>
+    <rect x="360" y="134" width="120" height="28" rx="14" class="accent2 ink"/>
+    <text x="386" y="154" class="tiny" style="fill:#0b1220;font-weight:900">SEVERE</text>
+  </g>
+
+  <g transform="translate(640,500)">
+    <rect class="shadow" x="10" y="12" width="710" height="250" rx="22"/>
+    <rect class="card ink" x="0" y="0" width="710" height="250" rx="22"/>
+    <text x="26" y="44" class="cardTitle">Share between devices (no server)</text>
+    <text x="26" y="78" class="cardText">1) Export data (JSON + optional media zip)</text>
+    <text x="26" y="106" class="cardText">2) Send file (AirDrop / file share / cable)</text>
+    <text x="26" y="134" class="cardText">3) Import on another device</text>
+    <text x="26" y="162" class="cardText">4) Merge by latest timestamp</text>
+    <text x="26" y="198" class="tiny">Designed so future sync can be added later.</text>
+
+    <!-- little package doodle -->
+    <path d="M560 84 L650 84 L690 120 L600 120 Z" fill="#e0f2fe" class="ink"/>
+    <path d="M560 84 L600 120" class="ink"/>
+    <path d="M650 84 L600 120" class="ink"/>
+    <rect x="560" y="120" width="130" height="82" rx="14" fill="#fff7ed" class="ink"/>
+    <path d="M625 120 L625 202" class="ink" opacity=".5"/>
+    <path d="M590 158 L660 158" class="ink" opacity=".5"/>
+  </g>
+
+  <!-- arrows -->
+  <path class="arrow" marker-end="url(#arrowHead)" d="M360 360 C380 360, 392 360, 402 360"/>
+  <path class="arrow" marker-end="url(#arrowHead)" d="M740 360 C760 360, 770 360, 780 360"/>
+  <path class="arrow" marker-end="url(#arrowHead)" d="M1050 360 C1070 360, 1080 360, 1090 360"/>
+  <path class="arrow" marker-end="url(#arrowHead)" d="M330 620 C420 620, 520 620, 640 620"/>
+
+  <!-- footer -->
+  <text x="70" y="802" class="subtitle">Tip: Works in low-connectivity environments. Dark mode + compact cards are field-friendly.</text>
+</svg>
+
